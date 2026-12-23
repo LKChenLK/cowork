@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body { margin: 0; font: 14px Arial; }
+#bar { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+.card { margin: 0 20px 14px; padding: 12px; border: 1px solid #ccd; }
+#chart { height: 240px; }
+#grid { height: 250px; }
+</style>
+</head>
+<body>
+<div id="bar"><label for="group">Part ID group</label>
+<select id="group"><option value="A">Group A</option><option value="B">Group B</option></select></div>
+<div class="card"><h2 id="title"></h2><div id="chart"></div></div>
+<div class="card"><h2>Parts</h2><div id="grid"></div></div>
+<script src="/echarts/dist/echarts.min.js"></script>
+<script src="/ag-grid-community/dist/ag-grid-community.min.js"></script>
+<script>
+// Made-up data. The slow reply leaves the old chart on screen, as real dashboards do.
+const groupSelect = document.getElementById('group');
+let gridApi;
+async function load() {
+  const group = groupSelect.value;
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  const rows = [...Array(40)].map((_, index) => ({ part: `${group}-${100 + index}`, yield: (group === 'A' ? 90 : 80) + (index % 9) }));
+  document.getElementById('title').textContent = `Yield, group ${group}`;
+  const container = document.getElementById('chart');
+  const chart = echarts.getInstanceByDom(container) || echarts.init(container);
+  chart.setOption({ animation: false, xAxis: { type: 'category', data: rows.map((row) => row.part) }, yAxis: { min: 70, max: 100 }, series: [{ name: 'Yield', type: 'bar', data: rows.map((row) => row.yield) }] }, true);
+  gridApi?.destroy();
+  gridApi = agGrid.createGrid(document.getElementById('grid'), { rowData: rows, columnDefs: [{ field: 'part' }, { field: 'yield' }] });
+}
+groupSelect.addEventListener('change', load);
+load();
+</script>
+</body>
+</html>
